@@ -198,6 +198,51 @@ copy `moving_results_lift4_v2/`. A preliminary margin-400 set is intentionally
 preserved separately, but must not be used as the final experiment. The mismatch
 was corrected before scientific reporting.
 
+## Speed-by-frequency heatmaps
+
+A follow-up sweep crossed nine target speeds (`q = 0, 0.25, ..., 2`) with nine
+representative frequencies from the paper's 81-point 2–200 Hz grid. It retained
+N=4,000, width=260, margin=500, both regimes, both moving directions, and five
+paired seeds. Relative IOU follows the paper-map convention:
+
+```text
+relative IOU = mean spatial IOU with CE - mean spatial IOU with CE disabled
+```
+
+The 4,590-run sweep completed on `lift4` in 229 seconds with 96 workers and no
+failures. The worker times sum to 21,767 seconds (6.05 serial CPU-hours). Outputs:
+
+- `results/moving_heatmaps/relative_iou_heatmaps.svg`: annotated four-panel
+  heatmap for ideal/noisy input and radii 7/13.
+- `relative_iou_heatmap.csv`: cell means, run-level SDs, paired sample sizes, and
+  realized speed after cycle alignment.
+- `relative_iou_heatmap.npz`: compact matrices and axes.
+- `manifest.json` and `runs/`: complete checkpoint/provenance record.
+
+The main pattern is a speed-frequency stability boundary. Static CE becomes more
+beneficial as frequency rises. Radius 7 improves moving IOU at low-to-moderate
+frequency, but high-frequency stimulation accumulates enough trailing activity
+to make the effect negative, first for slow motion and then progressively for
+faster motion. Radius 13 is strongly detrimental for almost all moving stimuli
+above the lowest-frequency edge. Faster motion shifts the radius-7 beneficial
+region toward higher frequency.
+
+Speeds shown on the heatmap are target q values. Movement remains aligned to
+complete stimulation cycles, so the exact realized q varies slightly with
+frequency and is recorded in the CSV and every run file.
+
+### Compute-time comparison
+
+The final 210-run study took 18.59 seconds with 64 workers on `lift4`; its worker
+times total approximately 882 seconds. A representative longest run took 7.64
+seconds on `lift4` and 7.87 seconds on this PC, so single-process speed is nearly
+identical. The server advantage is parallel capacity: 128 logical CPUs and
+251 GiB RAM versus this PC's 4 cores/8 threads and 15 GiB RAM. At four effective
+workers, the 210-run study is estimated at roughly 3.7 minutes ideally, or about
+4–6 minutes allowing for contention and laptop thermal throttling. The 4,590-run
+heatmap sweep would require at least about 1.5 serial-equivalent hours at four
+cores, versus 3.8 minutes on the server.
+
 ## Reproduction and outputs
 
 Implementation is provided by `moving_model.py`, `moving_experiment.py`, and

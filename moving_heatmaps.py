@@ -112,7 +112,9 @@ def aggregate(output):
         key = (metadata['regime'], float(metadata['frequency']),
                float(metadata['speed_q']), int(metadata['direction']),
                int(metadata['population_seed']))
-        paired.setdefault(key, {})[metadata['ce_label']] = mean_iou
+        conditions = paired.setdefault(key, {})
+        conditions[metadata['ce_label']] = mean_iou
+        conditions['_actual_q'] = float(metadata['actual_q'])
 
     values = {(regime, ce): np.full(
         (len(SPEEDS_Q), len(FREQUENCIES)), np.nan)
@@ -136,10 +138,13 @@ def aggregate(output):
                             f'{speed_q=} {ce_label=}: {len(deltas)}/{expected}')
                     mean = float(np.mean(deltas))
                     sd = float(np.std(deltas, ddof=1))
+                    actual_q = float(np.mean(
+                        [conditions['_actual_q'] for conditions in relevant]))
                     values[(regime, ce_label)][i, j] = mean
                     rows.append({
                         'regime': regime, 'ce_label': ce_label,
                         'speed_q': speed_q, 'frequency_hz': frequency,
+                        'mean_actual_q': actual_q,
                         'n_paired_runs': len(deltas),
                         'mean_delta_iou': mean, 'sd_delta_iou': sd,
                     })

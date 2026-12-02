@@ -234,3 +234,27 @@ Final scientific conclusions:
 No simulation work remains. The next recovery action is only to verify and push
 the final documentation commit. Preserve both result directories and their
 manifests.
+
+## Speed-frequency heatmap follow-up
+
+`moving_heatmaps.py` adds a separate checkpointed 9-speed × 9-frequency sweep.
+It uses the paper convention `relative IOU = CE IOU - CE-off IOU`, with ideal and
+noisy panels for radii 7 and 13. Design: N=4,000, width=260, margin=500, five
+seeds, and both directions for moving cases.
+
+Completed on `lift4` with 96 workers:
+
+- 4,590/4,590 runs complete; 0 failed; 0 pending.
+- Wall time: 229 seconds; summed worker time: 21,766.5 seconds.
+- Remote directory:
+  `/home/DmitriiPerevozniuk/DRG_information_capacity/results/moving_heatmaps`.
+- Local recovery copy:
+  `/home/pc/Downloads/networked_DRG/moving_heatmaps_lift4` (approximately 110 MB).
+- Main figure: `relative_iou_heatmaps.svg`; numerical products are CSV and NPZ.
+
+The qualitative result is a speed-frequency stability boundary. Radius 7 is
+beneficial at low/moderate frequency but becomes detrimental at high frequency,
+especially for slow motion. Radius 13 is strongly detrimental for nearly all
+moving conditions above the lowest-frequency edge. Static CE generally benefits
+from increasing frequency. Target q is plotted; exact cycle-aligned realized q
+is retained in each run and in the aggregate CSV.
