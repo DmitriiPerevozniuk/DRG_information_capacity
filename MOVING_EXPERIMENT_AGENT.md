@@ -175,11 +175,12 @@ Completed locally:
   background/recruitment event counts.
 - Gate 4 local pilot: all 36 N=400/N=1,000 runs completed; checkpoint resume and
   summarization were tested; IOU and other metrics were finite/in range.
-- Existing 10 reference tests plus 7 moving tests pass (17 total).
+- Existing 10 reference tests plus 8 moving tests pass (18 total).
 
 Completed remotely on `lift4`:
 
-- All 17 tests pass under the locked Python 3.12 environment.
+- All 18 tests pass under the locked Python 3.12 environment after the margin and
+  run-identity correction.
 - Gate 4 remote pilot: all 36 runs completed in 2.1 seconds with 8 workers;
   relaunch skipped all 36 valid checkpoints; summarization produced 24 pairs.
 - Gate 5 benchmark: the longest N=4,000 noisy q=0.5 radius-13 run completed
@@ -201,6 +202,35 @@ changed configurations cannot reuse stale checkpoints. The summarizer now also
 records post-movement spikes, final agent concentration, and the final/initial
 post-period agent ratio to detect self-sustaining CE activity.
 
-Next recovery action: run tests, benchmark the corrected q=0.5 condition, and
-launch the corrected main study into a separate `results/moving_v2` directory.
-Do not delete or overwrite the preliminary `results/moving` directory.
+The corrected study is complete:
+
+- Corrected benchmark: 7.64 seconds and approximately 128 MiB peak RSS.
+- Main launch: 64 workers, 210/210 complete, 0 failed, 0 pending, 18.59 seconds.
+- Summary: 210 run records and 140 paired CE-minus-off comparisons.
+- Remote final results:
+  `/home/DmitriiPerevozniuk/DRG_information_capacity/results/moving_v2`.
+- Local recovery copy:
+  `/home/pc/Downloads/networked_DRG/moving_results_lift4_v2`.
+- Preliminary margin-400 results remain in remote `results/moving` and local
+  `moving_results_lift4`; do not report them as final and do not delete them.
+
+Final scientific conclusions:
+
+- Radius 7 improves static IOU by +0.1140 ideal and +0.2738 noisy. For moving
+  input it changes IOU by -0.0219/+0.0553 at q=0.5, +0.0483/+0.0919 at q=1,
+  and +0.0689/+0.0698 at q=2 (ideal/noisy).
+- Radius 7 adds a decaying trailing lag: approximately 30.5/46.8 neurons at
+  q=0.5, 11.7/18.1 at q=1, and 3.3/4.2 at q=2 (ideal/noisy).
+- Radius 13 degrades moving IOU in every condition: approximately -0.62/-0.45 at
+  q=0.5, -0.59/-0.43 at q=1, and -0.15/-0.10 at q=2.
+- Radius 13 produces enormous trailing lag (about 773–786 neurons at q=0.5 and
+  q=1) and self-sustaining post-movement activity. At q=0.5 there are roughly
+  273k–276k post spikes, final agent is 3.68–3.72 million, and the post-agent
+  ratio exceeds one. A fitted decay constant is invalid in that regime.
+- Detection fraction is 1.0 throughout. The effect is localization, not event
+  detection. Mirrored directions are broadly symmetric; unstable radius-13 q=2
+  has the greatest direction/seed variability.
+
+No simulation work remains. The next recovery action is only to verify and push
+the final documentation commit. Preserve both result directories and their
+manifests.

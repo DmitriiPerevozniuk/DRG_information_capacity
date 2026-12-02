@@ -125,14 +125,78 @@ between each CE condition and `g_ce = 0`:
 Direction-reversed runs must mirror one another statistically. A persistent
 difference after sign normalization indicates implementation or boundary bias.
 
-## Expected interpretation
+## Results
 
-- Slow motion may preserve the static spatial gap-filling benefit of CE.
-- Intermediate motion may retain that benefit while creating a measurable wake.
-- Fast motion or a larger CE radius may increase trailing activity, centroid lag,
-  and spatial width enough to reduce instantaneous localization accuracy.
-- The general information-capacity conclusion may remain unchanged even if these
-  movement-specific dynamical effects are present.
+The corrected margin-500 study completed all **210 runs** and **140 paired
+CE-minus-off comparisons** with no failures. Values below are means of paired
+run-level differences. Brackets are 95% bootstrap confidence intervals for the
+mean; cycles were not treated as independent replicates.
+
+### Spatial localization
+
+| Regime | q | Radius 7: ΔIOU | Radius 13: ΔIOU |
+|---|---:|---:|---:|
+| Ideal | 0 static | +0.1140 [0.1045, 0.1236] | +0.0043 [-0.0061, 0.0129] |
+| Ideal | 0.5 | -0.0219 [-0.0262, -0.0178] | -0.6215 [-0.6244, -0.6189] |
+| Ideal | 1 | +0.0483 [0.0461, 0.0506] | -0.5885 [-0.5922, -0.5850] |
+| Ideal | 2 | +0.0689 [0.0671, 0.0705] | -0.1547 [-0.1762, -0.1339] |
+| Noisy | 0 static | +0.2738 [0.2659, 0.2848] | +0.1683 [0.1556, 0.1846] |
+| Noisy | 0.5 | +0.0553 [0.0505, 0.0602] | -0.4543 [-0.4583, -0.4502] |
+| Noisy | 1 | +0.0919 [0.0899, 0.0940] | -0.4284 [-0.4332, -0.4232] |
+| Noisy | 2 | +0.0698 [0.0687, 0.0710] | -0.1009 [-0.1262, -0.0764] |
+
+Radius 7 therefore retained the static gap-filling benefit and usually improved
+moving localization. Its exception was slow ideal motion, where the wake reduced
+IOU slightly. Radius 13 improved static noisy localization but degraded every
+moving condition, often dramatically.
+
+### Trailing lag and wake
+
+| Regime | q | Radius 7: added trailing lag (neurons) | Radius 13: added trailing lag (neurons) |
+|---|---:|---:|---:|
+| Ideal | 0.5 | 30.5 | 777.4 |
+| Ideal | 1 | 11.7 | 772.6 |
+| Ideal | 2 | 3.3 | 150.6 |
+| Noisy | 0.5 | 46.8 | 785.6 |
+| Noisy | 1 | 18.1 | 784.4 |
+| Noisy | 2 | 4.2 | 215.8 |
+
+The radius-7 wake became shorter as speed increased. It caused only modest
+post-movement activity: approximately 546–779 spikes at `q=0.5`, 66–77 at
+`q=1`, and essentially none at `q=2` over the 440 ms observation period.
+
+Radius 13 behaved qualitatively differently. At `q=0.5`, it produced about
+273,000–276,000 post-movement spikes and ended with total agent concentration of
+about 3.68–3.72 million. Agent concentration increased rather than decayed over
+the post-period (final/initial post-agent ratio greater than one). The same
+self-sustaining behavior occurred at `q=1`, with about 218,000–221,000 post
+spikes. Consequently, a simple exponential wake-decay constant is not meaningful
+in these conditions: local CE feedback has entered a persistent active state.
+
+All main conditions had a target-detection fraction of 1.0. CE changed **where**
+the response occurred, not whether an event was detected. Direction-normalized
+left/right results were broadly symmetric; the largest variation was confined to
+the unstable radius-13 `q=2` condition.
+
+### Interpretation
+
+- Moderate local coupling (radius 7) can fill spatial gaps without destroying a
+  moving representation, especially for noisy input and `q≥1`.
+- The same finite chemical lifetime creates a speed-dependent trailing cost,
+  strongest during slow motion.
+- Doubling the coupling radius is not a benign increase in smoothing. Radius 13
+  crosses into recurrent, self-sustaining trailing activity under these model
+  parameters and ceases to localize the moving footprint reliably.
+- These findings add a movement-specific stability constraint to the static
+  information-capacity result; they do not by themselves invalidate the original
+  static conclusion.
+
+### Result provenance
+
+The final outputs are in `results/moving_v2/` on `lift4` and in the local recovery
+copy `moving_results_lift4_v2/`. A preliminary margin-400 set is intentionally
+preserved separately, but must not be used as the final experiment. The mismatch
+was corrected before scientific reporting.
 
 ## Reproduction and outputs
 
@@ -153,16 +217,16 @@ Benchmark the longest main condition before selecting a worker count:
 /usr/bin/time -v python moving_experiment.py --mode benchmark --jobs 1
 ```
 
-Launch or resume the main study:
+Launch or resume the main study (the final run used 64 workers):
 
 ```sh
-python moving_experiment.py --mode main --jobs WORKERS
-python summarize_moving.py --input results/moving
+python moving_experiment.py --mode main --jobs WORKERS --output results/moving_v2
+python summarize_moving.py --input results/moving_v2
 ```
 
 Every run is saved atomically. Repeating a launch skips valid completed run IDs.
 
-Generated outputs belong under `results/moving/` and are excluded from Git.
+Generated outputs belong under `results/moving_v2/` and are excluded from Git.
 Final aggregate tables are small enough to preserve separately if desired.
 
 ## Scaling note
