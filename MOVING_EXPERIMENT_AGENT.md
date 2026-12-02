@@ -270,8 +270,8 @@ The 9×9 map above is a coarse preview, not the final paper-resolution figure.
 - 120 moving speeds from q=0.25–2.0. Static q=0 is excluded from this continuous
   moving-speed axis and remains available in the main study.
 - Ideal/noisy regimes, CE off/radius 7/radius 13, five seeds, both directions.
-- 9,720 atomic cell checkpoints, each containing 30 simulations; 291,600 full
-  N=4,000 simulations total.
+- 19,440 atomic cell checkpoints (81 × 120 × 2 regimes), each containing 30
+  simulations; 583,200 full N=4,000 simulations total.
 - Compact cell checkpoints avoid hundreds of thousands of individual run files.
 
 Recovery command:
@@ -283,5 +283,7 @@ python moving_heatmaps_full.py --jobs 112 \
 
 The launcher resumes valid cell files. After completion it writes full CSV/NPZ
 matrices plus combined, radius-7, and radius-13 SVG heatmaps. At this checkpoint,
-implementation and 20 tests pass locally, but the remote full sweep has not yet
-been launched.
+implementation and 20 tests pass locally and remotely. One 30-simulation remote
+cell validated in 56.6 seconds. The full sweep was launched with 112 workers into
+`results/moving_heatmaps_full`; its initial manifest reports 19,440 pending cells
+and no failures. Expected runtime is approximately 5–8 hours.
