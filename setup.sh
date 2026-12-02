@@ -31,8 +31,6 @@ if [[ ! -x .venv/bin/python ]]; then
     fi
 elif ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
     if command -v uv >/dev/null 2>&1; then
-        rm -rf .venv
-        uv venv --python "$python_bin" .venv
         use_uv=true
     else
         echo "The existing .venv has no pip. Remove it and install python3-venv." >&2
