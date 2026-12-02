@@ -161,6 +161,22 @@ seeds/runs are the replicate level.
 
 ## Current recovery point
 
-At creation of this document, the experiment is designed but the sparse moving
-engine has not yet been implemented. Begin with validation Gate 1. Update this
-section and commit after each completed gate so another agent can resume safely.
+Implementation now exists in `moving_model.py`, `moving_experiment.py`, and
+`summarize_moving.py`, with tests in `test_moving_model.py`.
+
+Completed locally:
+
+- Gate 1: exact spike, voltage-history, and agent-history equality against the
+  dense reference kernel for equal radii 0, 1, 3.5, 7, and 13 and Gaussian radii
+  0, 3.5, and 7 under predetermined input.
+- Gate 2: mirrored trajectory, complete-cycle, static, bounds, and invalid-
+  direction tests pass.
+- Gate 3: deterministic reruns are exact and paired CE conditions report equal
+  background/recruitment event counts.
+- Gate 4 local pilot: all 36 N=400/N=1,000 runs completed; checkpoint resume and
+  summarization were tested; IOU and other metrics were finite/in range.
+- Existing 10 reference tests plus 7 moving tests pass (17 total).
+
+Next recovery action: pull the current commit on `lift4`, rerun the test suite,
+run the remote pilot, then execute Gate 5's single longest-condition benchmark.
+Do not launch the main study until those remote checks pass.

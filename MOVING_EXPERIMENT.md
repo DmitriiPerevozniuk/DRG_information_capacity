@@ -136,9 +136,31 @@ difference after sign normalization indicates implementation or boundary bias.
 
 ## Reproduction and outputs
 
-Implementation and exact commands are added only after the validation gates in
-`MOVING_EXPERIMENT_AGENT.md` pass. Results must include source revision,
-dependency versions, host information, all parameters, seeds, and per-run status.
+Implementation is provided by `moving_model.py`, `moving_experiment.py`, and
+`summarize_moving.py`. Results include source revision, dependency versions, all
+parameters, seeds, and per-run status.
+
+Run the pilot:
+
+```sh
+python moving_experiment.py --mode pilot --jobs 4
+python summarize_moving.py --input results/moving
+```
+
+Benchmark the longest main condition before selecting a worker count:
+
+```sh
+/usr/bin/time -v python moving_experiment.py --mode benchmark --jobs 1
+```
+
+Launch or resume the main study:
+
+```sh
+python moving_experiment.py --mode main --jobs WORKERS
+python summarize_moving.py --input results/moving
+```
+
+Every run is saved atomically. Repeating a launch skips valid completed run IDs.
 
 Generated outputs belong under `results/moving/` and are excluded from Git.
 Final aggregate tables are small enough to preserve separately if desired.
@@ -146,5 +168,6 @@ Final aggregate tables are small enough to preserve separately if desired.
 ## Scaling note
 
 The sparse engine updates only local CE neighbors and stores cycle/bin summaries
-rather than full voltage, agent, current, and spike matrices. Optional event
-storage may be enabled for selected diagnostic runs, but not for all 210 runs.
+rather than full voltage, agent, current, and spike matrices. Sparse event storage
+could be added later for selected diagnostic runs, but is deliberately disabled
+for the 210-run study.
