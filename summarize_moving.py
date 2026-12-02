@@ -109,15 +109,15 @@ def paired_rows(rows):
 def grouped_statistics(rows, paired=False, bootstrap_samples=5000):
     groups = {}
     for row in rows:
-        key = (row['regime'], row['speed_q'], row['ce_label'])
+        key = (row['N'], row['regime'], row['speed_q'], row['ce_label'])
         groups.setdefault(key, []).append(row)
     rng = np.random.RandomState(20261202)
     output = []
     metric_names = ([f'delta_{metric}' for metric in METRICS]
                     if paired else list(METRICS))
     for key, members in sorted(groups.items()):
-        record = {'regime': key[0], 'speed_q': key[1],
-                  'ce_label': key[2], 'n_runs': len(members)}
+        record = {'N': key[0], 'regime': key[1], 'speed_q': key[2],
+                  'ce_label': key[3], 'n_runs': len(members)}
         for metric in metric_names:
             values = np.array([member[metric] for member in members], float)
             values = values[np.isfinite(values)]
