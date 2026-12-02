@@ -9,8 +9,9 @@ is public, so the remote machine does not need a GitHub token to clone it.
 ssh USER@HOST
 ```
 
-The remote machine needs Git, Python 3.11–3.13, the matching `venv` package and
-enough RAM. For Debian/Ubuntu, an administrator can install prerequisites with:
+The remote machine needs Git, Python 3.11–3.13 and enough RAM. It also needs
+either the matching `venv` package or the `uv` tool. For Debian/Ubuntu, an
+administrator can install the standard prerequisites with:
 
 ```sh
 sudo apt-get update
