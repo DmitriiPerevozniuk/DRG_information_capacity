@@ -1,0 +1,166 @@
+# Agent handoff: moving-stimulus experiment
+
+## Non-negotiable constraints
+
+1. Do not alter the numerical behavior or public API of `model.py`.
+2. Implement moving/large-scale work in separate files.
+3. Preserve the 260-neuron absolute stimulus width.
+4. Use an explicit intended-stimulus mask; never infer moving ground truth from
+   cumulative input amplitude.
+5. Disable CE with `g_ce = 0`, not equal coupling at radius zero, because the
+   reference equal matrix retains self-feedback.
+6. Pair population and stimulus seeds across CE conditions.
+7. Avoid partial first/final pulses by aligning movement to complete cycles.
+8. Never overwrite an existing result or checkpoint.
+9. Keep generated `.npz`, logs, and checkpoints outside Git under
+   `results/moving/` and `logs/`.
+10. Record failures as explicit run records; do not silently omit them.
+
+## Target implementation
+
+Create a separate Numba-based local-coupling engine. It should:
+
+- Represent equal or Gaussian CE as offsets/weights of length `2R + 1`, not an
+  `N × N` matrix.
+- Deposit agent only into valid local neighbors with no wrap-around.
+- Retain the reference update order: previous-step spike deposition, agent decay,
+  refractory/voltage update, then current-step spike recording.
+- Generate background and weak-periodic moving input online from a dedicated
+  stimulus seed, independent of model activity.
+- Generate heterogeneous rest, threshold, and reset values from a separate
+  population seed.
+- Store only per-cycle and fixed-bin summaries by default.
+- Optionally store sparse spike events for small diagnostics.
+
+Suggested files:
+
+```text
+moving_model.py             sparse/streaming kernel and one-run API
+moving_experiment.py        design generation, parallel execution, checkpoints
+summarize_moving.py         paired statistics and compact report generation
+test_moving_model.py        validation and symmetry tests
+```
+
+## Validation gates
+
+Do not launch the 4,000-neuron study until all gates pass.
+
+### Gate 1: local coupling equivalence
+
+For predetermined current and identical initial state at `N=40–400`, compare the
+sparse local kernel to `model.run_lif_kernel` for equal coupling radii 0, 1, 3.5,
+7, and 13, plus representative Gaussian radii. Compare spikes exactly and voltage/
+agent state within float32 tolerance. Remember that equal radius zero includes
+self-feedback; `g_ce=0` is the true disabled condition.
+
+### Gate 2: moving-mask tests
+
+Test both directions, edge margins, static mode, cycle alignment, footprint width,
+and pulse completeness. Confirm that mirrored trajectories produce mirrored masks.
+
+### Gate 3: deterministic pairing
+
+With identical population/stimulus seeds, CE-off/radius-7/radius-13 runs must
+receive identical external input statistics and initial populations. Rerunning a
+configuration must reproduce all summary arrays exactly on the same host.
+
+### Gate 4: small scientific pilot
+
+Run `N=400` and `N=1,000` pilots covering static, `q=1`, both directions, CE off,
+radius 7, radius 13, and both input regimes. Inspect IOU, lag, asymmetry, width,
+cycle counts, and post-movement bins for impossible values.
+
+### Gate 5: resource benchmark
+
+Benchmark one longest (`q=0.5`) `N=4,000` run on `lift4`. Record elapsed time and
+peak RSS. Choose process count so predicted aggregate RAM and CPUs remain below
+90% of the host's available resources. Prefer a conservative initial batch even
+though authorization permits up to 90%.
+
+## Main study design
+
+See `MOVING_EXPERIMENT.md`. Expected total is 210 runs:
+
+- N = 4,000, width = 260, margins = 500.
+- q = 0, 0.5, 1, 2.
+- Ideal and noisy regimes.
+- CE off, equal radius 7, equal radius 13.
+- Both directions for moving runs.
+- Five paired seeds.
+- 220 ms pre-period and 440 ms post-period.
+
+## Checkpointing and recovery
+
+Generate a deterministic run ID from the scientific parameters and seeds. Each
+worker writes one temporary result and atomically renames it after successful
+completion. The launcher must skip valid completed run IDs and rerun missing or
+invalid ones. Maintain a manifest containing expected, complete, failed, and
+pending counts.
+
+Recommended structure:
+
+```text
+results/moving/
+  manifest.json
+  runs/
+    <run-id>.npz
+  aggregate.npz
+  summary.json
+logs/
+  moving-launch.log
+```
+
+Do not rely solely on a parent process's in-memory result list. An interrupted SSH
+session or worker pool must not discard completed simulations.
+
+## Remote host state
+
+The repository is deployed on `lift4` at:
+
+```text
+/home/DmitriiPerevozniuk/DRG_information_capacity
+```
+
+Validated environment:
+
+- Ubuntu 24.04
+- Python 3.12.3
+- NumPy 2.4.6
+- Numba 0.65.1
+- llvmlite 0.47.0
+- 128 logical CPUs
+- approximately 251 GiB total RAM
+- `uv` available at `/usr/local/bin/uv`
+
+Activate with:
+
+```sh
+cd ~/DRG_information_capacity
+source .venv/bin/activate
+```
+
+The paper-scale reference run produced 21,519 spikes in 1.29 seconds with peak
+RSS approximately 556 MiB, matching the local result exactly.
+
+## Launch safety
+
+- Use `tmux`, `systemd-run --user`, or `nohup` with redirected logs so SSH loss
+  does not terminate the study.
+- Verify whether `lift4` is shared and follow local scheduling policy. Do not run
+  large pools on a login node if a scheduler is required.
+- Start with the benchmark and pilot; do not immediately allocate 115 processes.
+- Record the chosen worker count and host load in the manifest.
+
+## Analysis requirements
+
+Use paired CE-minus-off differences per seed. Report mean, SD, median, and a
+bootstrap confidence interval where appropriate. Normalize lag direction so
+positive always means trailing. Compare left/right mirrored conditions as a bias
+check. Do not interpret pooled cycles as independent biological replicates;
+seeds/runs are the replicate level.
+
+## Current recovery point
+
+At creation of this document, the experiment is designed but the sparse moving
+engine has not yet been implemented. Begin with validation Gate 1. Update this
+section and commit after each completed gate so another agent can resume safely.
