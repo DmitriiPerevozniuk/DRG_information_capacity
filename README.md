@@ -121,6 +121,22 @@ Important details for interpreting results:
 
 See `requirements.txt` for runtime dependencies.
 
+## Remote and larger runs
+
+See [`PORTING.md`](PORTING.md) for Git/SSH deployment, reproducible environment
+setup, long-running sessions, result retrieval and scaling limitations. A remote
+Linux checkout can be prepared with:
+
+```sh
+bash setup.sh --locked
+.venv/bin/python portable_run.py --dry-run --N 400 --T 2000 --dt 0.05
+```
+
+The reference implementation uses dense connectivity and retains complete
+time-by-neuron arrays. It is suitable for reproducing the paper and larger
+parameter sweeps, but should be profiled before increasing population size or
+duration substantially.
+
 ## License
 
 Released under the [MIT License](LICENSE), permitting reuse, modification and

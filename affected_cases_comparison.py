@@ -6,12 +6,10 @@ recruitment sweeps visible in the source notebook. It does not modify model.py.
 """
 
 import argparse
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
-sys.path.insert(0, '/home/pc/Downloads/networked_DRG_model')
 from model import connectivity, create_stimulation
 from intended_mask_comparison import (_run_spikes_only, _legacy_iou,
     _iou_from_truth, intended_periodic_mask)
