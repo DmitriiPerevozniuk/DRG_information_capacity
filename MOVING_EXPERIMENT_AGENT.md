@@ -287,3 +287,10 @@ implementation and 20 tests pass locally and remotely. One 30-simulation remote
 cell validated in 56.6 seconds. The full sweep was launched with 112 workers into
 `results/moving_heatmaps_full`; its initial manifest reports 19,440 pending cells
 and no failures. Expected runtime is approximately 5–8 hours.
+
+Thermal adjustment: the 112-worker run drove the hotter EPYC 7763 socket to
+95.4 C. It was stopped after 3,590 valid cells and resumed from those checkpoints
+with 80 workers. At steady reduced load, socket Tctl readings were 78.6 C and
+91.4 C. The active log is `logs/moving-heatmaps-full.log`; the preserved first
+phase log is `logs/moving-heatmaps-full-112.log`. Continue monitoring the hotter
+socket and reduce further if it returns to approximately 95 C.
