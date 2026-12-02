@@ -8,6 +8,7 @@ from model import connectivity, run_lif_kernel
 from moving_model import (MovingConfig, local_coupling, prepare_moving_config,
                           run_sparse_reference_input, simulate_moving)
 from moving_experiment import base_config, main_design, run_id
+from moving_heatmaps import FREQUENCIES, SPEEDS_Q, heatmap_design
 
 
 def reference_predetermined(current, radius, spread, seed=3):
@@ -121,6 +122,15 @@ class MovingTests(unittest.TestCase):
         changed = dict(design[0])
         changed['config'] = dict(design[0]['config'], margin=499)
         self.assertNotEqual(run_id(design[0]), run_id(changed))
+
+    def test_heatmap_design(self):
+        design = heatmap_design(seeds=range(1))
+        self.assertEqual(len(design), 2 * len(FREQUENCIES) * 17 * 3)
+        self.assertTrue(all(spec['config']['N'] == 4000 for spec in design))
+        self.assertTrue(all(spec['config']['margin'] == 500 for spec in design))
+        self.assertEqual(len({run_id(spec) for spec in design}), len(design))
+        self.assertEqual(SPEEDS_Q[0], 0)
+        self.assertEqual(SPEEDS_Q[-1], 2)
 
 
 if __name__ == '__main__':
