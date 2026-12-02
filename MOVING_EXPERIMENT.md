@@ -228,8 +228,10 @@ above the lowest-frequency edge. Faster motion shifts the radius-7 beneficial
 region toward higher frequency.
 
 Speeds shown on the heatmap are target q values. Movement remains aligned to
-complete stimulation cycles, so the exact realized q varies slightly with
-frequency and is recorded in the CSV and every run file.
+complete stimulation cycles, so realized q varies with frequency. The largest
+absolute target-realized difference is 0.318 at the coarse 2 Hz edge; differences
+are smaller at higher frequencies. Realized q is recorded in the CSV and every
+run file.
 
 ### Compute-time comparison
 

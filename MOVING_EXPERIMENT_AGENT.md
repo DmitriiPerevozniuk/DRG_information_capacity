@@ -257,4 +257,6 @@ beneficial at low/moderate frequency but becomes detrimental at high frequency,
 especially for slow motion. Radius 13 is strongly detrimental for nearly all
 moving conditions above the lowest-frequency edge. Static CE generally benefits
 from increasing frequency. Target q is plotted; exact cycle-aligned realized q
-is retained in each run and in the aggregate CSV.
+is retained in each run and in the aggregate CSV. The largest absolute deviation
+from target is 0.318 at the 2 Hz edge and should be considered when interpreting
+that column.
