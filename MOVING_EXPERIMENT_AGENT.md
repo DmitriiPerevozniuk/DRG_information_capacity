@@ -177,6 +177,20 @@ Completed locally:
   summarization were tested; IOU and other metrics were finite/in range.
 - Existing 10 reference tests plus 7 moving tests pass (17 total).
 
-Next recovery action: pull the current commit on `lift4`, rerun the test suite,
-run the remote pilot, then execute Gate 5's single longest-condition benchmark.
-Do not launch the main study until those remote checks pass.
+Completed remotely on `lift4`:
+
+- All 17 tests pass under the locked Python 3.12 environment.
+- Gate 4 remote pilot: all 36 runs completed in 2.1 seconds with 8 workers;
+  relaunch skipped all 36 valid checkpoints; summarization produced 24 pairs.
+- Gate 5 benchmark: the longest N=4,000 noisy q=0.5 radius-13 run completed
+  successfully in 8.27 seconds. `/usr/bin/time -v` reported 126,992 KiB maximum
+  RSS for the parent/worker benchmark invocation and no swaps.
+- A 64-worker main launch is selected. Even a conservative 130 MiB per worker
+  projects to roughly 8.2 GiB, far below available server RAM, while using 50%
+  of 128 logical CPUs (below the authorized 90% ceiling).
+
+Next recovery action: pull this checkpoint on `lift4`, launch
+`moving_experiment.py --mode main --jobs 64` with output redirected to
+`logs/moving-main.log`, monitor `manifest_main.json`, then run
+`summarize_moving.py`. The benchmark result already corresponds to one main run
+and should be reused automatically.
