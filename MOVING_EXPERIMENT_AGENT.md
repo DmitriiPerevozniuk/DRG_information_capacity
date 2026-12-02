@@ -189,8 +189,18 @@ Completed remotely on `lift4`:
   projects to roughly 8.2 GiB, far below available server RAM, while using 50%
   of 128 logical CPUs (below the authorized 90% ceiling).
 
-Next recovery action: pull this checkpoint on `lift4`, launch
-`moving_experiment.py --mode main --jobs 64` with output redirected to
-`logs/moving-main.log`, monitor `manifest_main.json`, then run
-`summarize_moving.py`. The benchmark result already corresponds to one main run
-and should be reused automatically.
+The first 210-run launch completed without failures, but pre-interpretation
+inspection found that `base_config` used a 400-neuron margin at N=4,000 because
+the pilot scaling expression was also applied to the main design. The documented
+design requires 500. Those outputs are preserved as a preliminary set and must
+not be reported as the final experiment.
+
+The launcher is corrected to use margin 500 at N>=4,000. Run IDs now include
+width, margin, and a SHA-256 digest of the complete scientific specification, so
+changed configurations cannot reuse stale checkpoints. The summarizer now also
+records post-movement spikes, final agent concentration, and the final/initial
+post-period agent ratio to detect self-sustaining CE activity.
+
+Next recovery action: run tests, benchmark the corrected q=0.5 condition, and
+launch the corrected main study into a separate `results/moving_v2` directory.
+Do not delete or overwrite the preliminary `results/moving` directory.

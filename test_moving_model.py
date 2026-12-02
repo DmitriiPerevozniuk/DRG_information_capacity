@@ -7,6 +7,7 @@ import numpy as np
 from model import connectivity, run_lif_kernel
 from moving_model import (MovingConfig, local_coupling, prepare_moving_config,
                           run_sparse_reference_input, simulate_moving)
+from moving_experiment import base_config, main_design, run_id
 
 
 def reference_predetermined(current, radius, spread, seed=3):
@@ -109,6 +110,17 @@ class MovingTests(unittest.TestCase):
             prepare_moving_config(self.config(speed_q=0, direction=1))
         with self.assertRaises(ValueError):
             prepare_moving_config(self.config(speed_q=1, direction=0))
+
+    def test_main_design_and_hashed_run_ids(self):
+        design = main_design()
+        self.assertEqual(len(design), 210)
+        self.assertTrue(all(spec['config']['stimulus_width'] == 260 for spec in design))
+        self.assertTrue(all(spec['config']['margin'] == 500 for spec in design))
+        identifiers = [run_id(spec) for spec in design]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+        changed = dict(design[0])
+        changed['config'] = dict(design[0]['config'], margin=499)
+        self.assertNotEqual(run_id(design[0]), run_id(changed))
 
 
 if __name__ == '__main__':

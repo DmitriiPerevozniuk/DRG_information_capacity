@@ -10,7 +10,7 @@ import numpy as np
 
 METRICS = ('mean_iou', 'median_trailing_lag', 'mean_response_width',
            'mean_asymmetry', 'detection_fraction', 'mean_total_spikes',
-           'wake_tau_ms')
+           'wake_tau_ms', 'post_spikes', 'post_agent_ratio', 'final_agent')
 
 
 def _safe_mean(values):
@@ -42,6 +42,7 @@ def run_summary(path):
         cycle = data['cycle_metrics']
         bin_time = data['bin_time_ms']
         bin_agent = data['bin_agent_total']
+        bin_spikes = data['bin_spikes']
     columns = {name: i for i, name in enumerate(metadata['cycle_columns'])}
     detected = cycle[:, columns['target_spikes']] > 0
     movement_end = (metadata['pre_ms']
@@ -53,6 +54,11 @@ def run_summary(path):
         slope = np.polyfit(x, np.log(bin_agent[post]), 1)[0]
         if slope < 0:
             wake_tau = float(-1 / slope)
+    post_indices = np.flatnonzero(bin_time > movement_end)
+    post_agent_ratio = float('nan')
+    if len(post_indices) and bin_agent[post_indices[0]] > 0:
+        post_agent_ratio = float(bin_agent[post_indices[-1]]
+                                 / bin_agent[post_indices[0]])
     return {
         'run_id': metadata['run_id'], 'regime': metadata['regime'],
         'ce_label': metadata['ce_label'], 'speed_q': metadata['speed_q'],
@@ -70,6 +76,9 @@ def run_summary(path):
         'mean_total_spikes': _safe_mean(cycle[:, columns['total_spikes']]),
         'mean_target_spikes': _safe_mean(cycle[:, columns['target_spikes']]),
         'wake_tau_ms': wake_tau,
+        'post_spikes': int(np.sum(bin_spikes[post_indices])),
+        'post_agent_ratio': post_agent_ratio,
+        'final_agent': float(bin_agent[-1]),
     }
 
 

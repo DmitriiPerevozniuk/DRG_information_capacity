@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,8 +23,11 @@ def _number(value):
 def run_id(spec):
     c = spec['config']
     direction = {0: 'static', 1: 'right', -1: 'left'}[c['direction']]
-    return (f"N{c['N']}_{spec['regime']}_q{_number(c['speed_q'])}_"
-            f"{direction}_{spec['ce_label']}_seed{c['population_seed']}")
+    digest = hashlib.sha256(json.dumps(
+        spec, sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:10]
+    return (f"N{c['N']}_w{c['stimulus_width']}_m{c['margin']}_"
+            f"{spec['regime']}_q{_number(c['speed_q'])}_{direction}_"
+            f"{spec['ce_label']}_seed{c['population_seed']}_h{digest}")
 
 
 def base_config(regime, speed_q, direction, ce_label, seed, N=4000):
@@ -42,7 +46,7 @@ def base_config(regime, speed_q, direction, ce_label, seed, N=4000):
     else:
         raise ValueError(ce_label)
     width = 260
-    margin = min(500, max(10, N // 10))
+    margin = 500 if N >= 4000 else min(500, max(10, N // 10))
     config = MovingConfig(
         N=N, stimulus_width=width, margin=margin,
         speed_q=speed_q, direction=direction,
