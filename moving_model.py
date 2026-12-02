@@ -394,7 +394,7 @@ def _run_moving_kernel(N, total_steps, dt, pre_steps, motion_steps,
             bin_agent_centroid, background_events, recruited_events)
 
 
-def simulate_moving(config):
+def simulate_moving(config, include_provenance=True):
     """Run one compact moving-stimulus simulation and return arrays + metadata."""
     setup = prepare_moving_config(config)
     c = config
@@ -427,10 +427,13 @@ def simulate_moving(config):
         'background_events': int(background_events),
         'recruited_events': int(recruited_events),
         'cycle_columns': CYCLE_COLUMNS,
-        'git_revision': _git_revision(),
-        'python': platform.python_version(),
-        'numpy': np.__version__, 'numba': numba.__version__,
     })
+    if include_provenance:
+        metadata.update({
+            'git_revision': _git_revision(),
+            'python': platform.python_version(),
+            'numpy': np.__version__, 'numba': numba.__version__,
+        })
     return {
         'cycle_metrics': cycle_metrics,
         'cycle_time_ms': c.pre_ms + (np.arange(setup['cycles']) + 0.5)

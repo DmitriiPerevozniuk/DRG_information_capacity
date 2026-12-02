@@ -260,3 +260,28 @@ from increasing frequency. Target q is plotted; exact cycle-aligned realized q
 is retained in each run and in the aggregate CSV. The largest absolute deviation
 from target is 0.318 at the 2 Hz edge and should be considered when interpreting
 that column.
+
+### Full-resolution replacement
+
+The 9×9 map above is a coarse preview, not the final paper-resolution figure.
+`moving_heatmaps_full.py` defines the replacement:
+
+- 81 frequencies from 2–200 Hz, matching the paper's frequency resolution.
+- 120 moving speeds from q=0.25–2.0. Static q=0 is excluded from this continuous
+  moving-speed axis and remains available in the main study.
+- Ideal/noisy regimes, CE off/radius 7/radius 13, five seeds, both directions.
+- 9,720 atomic cell checkpoints, each containing 30 simulations; 291,600 full
+  N=4,000 simulations total.
+- Compact cell checkpoints avoid hundreds of thousands of individual run files.
+
+Recovery command:
+
+```sh
+python moving_heatmaps_full.py --jobs 112 \
+  --output results/moving_heatmaps_full
+```
+
+The launcher resumes valid cell files. After completion it writes full CSV/NPZ
+matrices plus combined, radius-7, and radius-13 SVG heatmaps. At this checkpoint,
+implementation and 20 tests pass locally, but the remote full sweep has not yet
+been launched.

@@ -9,6 +9,8 @@ from moving_model import (MovingConfig, local_coupling, prepare_moving_config,
                           run_sparse_reference_input, simulate_moving)
 from moving_experiment import base_config, main_design, run_id
 from moving_heatmaps import FREQUENCIES, SPEEDS_Q, heatmap_design
+from moving_heatmaps_full import (FREQUENCIES as FULL_MAP_FREQUENCIES,
+                                  SPEEDS_Q as FULL_MAP_SPEEDS, cell_specs)
 
 
 def reference_predetermined(current, radius, spread, seed=3):
@@ -131,6 +133,13 @@ class MovingTests(unittest.TestCase):
         self.assertEqual(len({run_id(spec) for spec in design}), len(design))
         self.assertEqual(SPEEDS_Q[0], 0)
         self.assertEqual(SPEEDS_Q[-1], 2)
+
+    def test_full_heatmap_design(self):
+        self.assertEqual(len(FULL_MAP_FREQUENCIES), 81)
+        self.assertEqual(len(FULL_MAP_SPEEDS), 120)
+        self.assertEqual(len(cell_specs()), 2 * 81 * 120)
+        self.assertEqual(FULL_MAP_SPEEDS[0], 0.25)
+        self.assertEqual(FULL_MAP_SPEEDS[-1], 2.0)
 
 
 if __name__ == '__main__':
