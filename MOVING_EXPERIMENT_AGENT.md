@@ -274,19 +274,17 @@ The 9×9 map above is a coarse preview, not the final paper-resolution figure.
   simulations; 583,200 full N=4,000 simulations total.
 - Compact cell checkpoints avoid hundreds of thousands of individual run files.
 
-Recovery command:
+Recovery command (80 workers is the thermally validated maximum used here):
 
 ```sh
-python moving_heatmaps_full.py --jobs 112 \
+python moving_heatmaps_full.py --jobs 80 \
   --output results/moving_heatmaps_full
 ```
 
-The launcher resumes valid cell files. After completion it writes full CSV/NPZ
-matrices plus combined, radius-7, and radius-13 SVG heatmaps. At this checkpoint,
-implementation and 20 tests pass locally and remotely. One 30-simulation remote
-cell validated in 56.6 seconds. The full sweep was launched with 112 workers into
-`results/moving_heatmaps_full`; its initial manifest reports 19,440 pending cells
-and no failures. Expected runtime is approximately 5–8 hours.
+The launcher resumes valid cell files and writes full CSV/NPZ matrices plus
+combined, radius-7, and radius-13 SVG heatmaps. Implementation and 20 tests pass
+locally and remotely. One 30-simulation remote cell validated in 56.6 seconds
+before the full launch.
 
 Thermal adjustment: the 112-worker run drove the hotter EPYC 7763 socket to
 95.4 C. It was stopped after 3,590 valid cells and resumed from those checkpoints
@@ -294,3 +292,27 @@ with 80 workers. At steady reduced load, socket Tctl readings were 78.6 C and
 91.4 C. The active log is `logs/moving-heatmaps-full.log`; the preserved first
 phase log is `logs/moving-heatmaps-full-112.log`. Continue monitoring the hotter
 socket and reduce further if it returns to approximately 95 C.
+
+Final full-resolution state:
+
+- 19,440/19,440 cells complete; 0 failed; 0 pending.
+- 583,200 full simulations and 38,880 aggregate CE comparison rows.
+- First phase: 3,590 cells at 112 workers in approximately 3,634 seconds.
+- Second phase: 15,850 cells at 80 workers in 26,905.6 seconds.
+- Total active wall time: approximately 30,540 seconds (8 h 29 min).
+- Recorded second-phase worker time: 2,140,854.9 seconds (594.7 CPU-hours).
+  Estimated total including phase one: approximately 705 CPU-hours.
+- Four 120×81 matrices are finite and complete; each cell has ten paired runs.
+- Remote results: `/home/DmitriiPerevozniuk/DRG_information_capacity/results/moving_heatmaps_full`.
+- Local backup: `/home/pc/Downloads/networked_DRG/moving_heatmaps_full_lift4`
+  (approximately 92 MB).
+- Final figures: `relative_iou_heatmaps_full_all.svg`,
+  `relative_iou_heatmaps_full_ce7.svg`, and
+  `relative_iou_heatmaps_full_ce13.svg`.
+
+The dense result confirms the coarse-map conclusion. The highest sampled
+positive-effect frequency rises with speed. For radius 7 it ranges from
+34.18→101 Hz (ideal) and 46.55→120.8 Hz (noisy) between q=0.25 and q=2. Radius
+13 has a much smaller positive region: 9.43→39.13 Hz ideal and 9.43→44.08 Hz
+noisy. The maximum target-realized q difference is 0.451 at 2 Hz because complete
+cycle alignment is coarse there.

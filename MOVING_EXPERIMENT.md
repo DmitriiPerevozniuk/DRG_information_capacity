@@ -233,6 +233,62 @@ absolute target-realized difference is 0.318 at the coarse 2 Hz edge; difference
 are smaller at higher frequencies. Realized q is recorded in the CSV and every
 run file.
 
+### Full-resolution heatmaps
+
+The final paper-resolution replacement uses **81 frequencies × 120 moving
+speeds** (`q=0.25–2.0`) for each input regime. Static `q=0` is intentionally kept
+outside this continuous moving-speed axis and remains in the main experiment.
+With CE off/radius 7/radius 13, five seeds, and both directions, the calculation
+contains:
+
+```text
+19,440 parameter cells × 30 simulations per cell = 583,200 simulations
+```
+
+All 19,440 cells completed with zero failures. The run used 112 workers for the
+first 3,590 cells, but the hotter EPYC socket reached 95.4 C. It was checkpointed
+and resumed safely with 80 workers. Active wall time was approximately 8 hours
+29 minutes: about 1 hour 1 minute in the first phase and 7 hours 28 minutes after
+resuming. At 80 workers, measured worker time was 594.7 CPU-hours; including the
+first phase, total compute is estimated at approximately 705 CPU-hours.
+
+Validation found four complete 120×81 matrices with no missing/non-finite cells,
+38,880 aggregate CSV rows, ten paired runs per relative-IOU estimate, 19,440
+valid atomic checkpoints, and no temporary files. All generated SVGs parse as
+valid XML.
+
+The full map confirms a speed-frequency stability boundary. The table gives the
+highest sampled frequency with positive mean CE-minus-off IOU at representative
+target speeds:
+
+| Target q | Ideal radius 7 | Noisy radius 7 | Ideal radius 13 | Noisy radius 13 |
+|---:|---:|---:|---:|---:|
+| 0.25 | 34.18 Hz | 46.55 Hz | 9.43 Hz | 9.43 Hz |
+| 0.50 | 44.08 Hz | 56.45 Hz | 14.38 Hz | 14.38 Hz |
+| 1.00 | 63.88 Hz | 76.25 Hz | 21.80 Hz | 24.28 Hz |
+| 1.50 | 83.68 Hz | 98.53 Hz | 31.70 Hz | 34.18 Hz |
+| 2.00 | 101.00 Hz | 120.80 Hz | 39.13 Hz | 44.08 Hz |
+
+At the grid point nearest 50 Hz, radius-7 relative IOU changes from negative at
+slow ideal motion (`q=0.25`: -0.105) to positive at faster motion (`q=1`: +0.051;
+`q=2`: +0.067). Noisy radius 7 is more tolerant (`q=0.5`: +0.061; `q=1`:
++0.094). Radius 13 remains strongly detrimental near 50 Hz—for example, ideal
+effects range from -0.644 at `q=0.25` to -0.134 at `q=2`.
+
+Final full-resolution outputs are:
+
+- Remote: `results/moving_heatmaps_full/` on `lift4`.
+- Local backup: `/home/pc/Downloads/networked_DRG/moving_heatmaps_full_lift4/`.
+- Combined figure: `relative_iou_heatmaps_full_all.svg`.
+- Radius-specific figures: `relative_iou_heatmaps_full_ce7.svg` and
+  `relative_iou_heatmaps_full_ce13.svg` (separate color scales improve contrast).
+- Numerical products: `relative_iou_heatmap_full.csv` and `.npz`.
+
+Because complete-cycle alignment quantizes speed most strongly at very low
+frequency, the maximum target-realized q difference is 0.451 at the 2 Hz edge.
+Exact realized q is included in the CSV and should be used for detailed analysis
+of that column.
+
 ### Compute-time comparison
 
 The final 210-run study took 18.59 seconds with 64 workers on `lift4`; its worker
@@ -242,8 +298,10 @@ identical. The server advantage is parallel capacity: 128 logical CPUs and
 251 GiB RAM versus this PC's 4 cores/8 threads and 15 GiB RAM. At four effective
 workers, the 210-run study is estimated at roughly 3.7 minutes ideally, or about
 4–6 minutes allowing for contention and laptop thermal throttling. The 4,590-run
-heatmap sweep would require at least about 1.5 serial-equivalent hours at four
-cores, versus 3.8 minutes on the server.
+coarse heatmap sweep would require at least about 1.5 wall-hours at four cores,
+versus 3.8 minutes on the server. The full heatmap required approximately 705
+CPU-hours; even ideal four-core scaling would take about 7.3 days on this PC,
+before allowing for thermal throttling.
 
 ## Reproduction and outputs
 
