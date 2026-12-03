@@ -309,6 +309,11 @@ Final full-resolution state:
 - Final figures: `relative_iou_heatmaps_full_all.svg`,
   `relative_iou_heatmaps_full_ce7.svg`, and
   `relative_iou_heatmaps_full_ce13.svg`.
+- Paper-styled redraws are in the `paper_style/` subdirectory as four separate
+  PNG/SVG panels and one combined PNG/SVG overview. They use the exact notebook
+  smoothing direction and alpha, viridis, figure geometry, tick cadence, labels,
+  and 300 dpi PNG export. `plot_moving_heatmaps_paper.py` is the reproducible
+  renderer; `requirements-plot.txt` provides its optional Matplotlib dependency.
 
 The dense result confirms the coarse-map conclusion. The highest sampled
 positive-effect frequency rises with speed. For radius 7 it ranges from

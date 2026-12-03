@@ -11,6 +11,8 @@ from moving_experiment import base_config, main_design, run_id
 from moving_heatmaps import FREQUENCIES, SPEEDS_Q, heatmap_design
 from moving_heatmaps_full import (FREQUENCIES as FULL_MAP_FREQUENCIES,
                                   SPEEDS_Q as FULL_MAP_SPEEDS, cell_specs)
+from plot_moving_heatmaps_paper import (double_exponential_estimate,
+                                        smooth_frequency)
 
 
 def reference_predetermined(current, radius, spread, seed=3):
@@ -140,6 +142,12 @@ class MovingTests(unittest.TestCase):
         self.assertEqual(len(cell_specs()), 2 * 81 * 120)
         self.assertEqual(FULL_MAP_SPEEDS[0], 0.25)
         self.assertEqual(FULL_MAP_SPEEDS[-1], 2.0)
+
+    def test_paper_heatmap_smoothing_orientation(self):
+        matrix = np.arange(20, dtype=float).reshape(4, 5)
+        expected = double_exponential_estimate(matrix.T, 0.5).T
+        np.testing.assert_array_equal(smooth_frequency(matrix, 0.5), expected)
+        np.testing.assert_array_equal(smooth_frequency(matrix, 1.0), matrix)
 
 
 if __name__ == '__main__':
