@@ -295,7 +295,7 @@ def plot_outputs(output, arrays):
     axes[0].set_ylabel('Stimulation frequency (Hz)')
     colorbar = fig.colorbar(image, ax=axes, shrink=0.9, pad=0.025)
     colorbar.set_label('Spatial IOU difference')
-    fig.suptitle('Does randomized CE provide topology-specific spatial gain?')
+    fig.suptitle('Topology-specific spatial gain from randomized CE')
     for extension in ('png', 'svg', 'pdf'):
         kwargs = {'dpi': 300} if extension == 'png' else {}
         fig.savefig(output / f'topology_blind_spatial_heatmaps.{extension}',
