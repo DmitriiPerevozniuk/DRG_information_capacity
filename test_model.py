@@ -6,6 +6,9 @@ import numpy as np
 
 from model import LIF_with_CE, connectivity, create_stimulation, run_lif_kernel
 from dod_width_experiment import event_iou, target_interval
+from topology_blind_width_frequency import (
+    FREQUENCIES_HZ as BLIND_FREQUENCIES, initial_population,
+    run_common_drive_kernel)
 
 
 class ModelTests(unittest.TestCase):
@@ -157,6 +160,22 @@ class ModelTests(unittest.TestCase):
         temporal, spatial = event_iou(spikes, intended, 75)
         self.assertEqual(temporal, 0.5)
         self.assertEqual(spatial, 1.0)
+
+    def test_topology_blind_grid_and_zero_drive(self):
+        self.assertEqual(len(BLIND_FREQUENCIES), 81)
+        self.assertEqual(BLIND_FREQUENCIES[0], 2.0)
+        self.assertEqual(BLIND_FREQUENCIES[-1], 200.0)
+        voltage, rest, threshold, reset = initial_population(3)
+        current = np.zeros((20, 400))
+        first = np.zeros((20, 400), dtype=bool)
+        second = np.zeros_like(first)
+        run_common_drive_kernel(20, 400, 0.05, 20.0, rest, threshold,
+                                reset, current, np.zeros(20), voltage.copy(),
+                                first, 2.0)
+        run_common_drive_kernel(20, 400, 0.05, 20.0, rest, threshold,
+                                reset, current, np.zeros(20), voltage.copy(),
+                                second, 2.0)
+        np.testing.assert_array_equal(first, second)
 
 
 if __name__ == '__main__':
