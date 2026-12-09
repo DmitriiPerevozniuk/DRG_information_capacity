@@ -366,7 +366,11 @@ def main():
     wall = time.monotonic() - started
     complete = sum(valid_cell(Path(spec[3])) for spec in specs)
     arrays = collect(cells_dir)
-    write_manifest(args.output, complete, total, wall, arrays, args.jobs)
+    # Finalization may happen on a different machine without rerunning any
+    # simulations. Preserve the production-run provenance in that case.
+    manifest_path = args.output / 'manifest.json'
+    if not args.finalize_only or not manifest_path.exists():
+        write_manifest(args.output, complete, total, wall, arrays, args.jobs)
     if failures:
         (args.output / 'failures.json').write_text(json.dumps(failures, indent=2))
         raise SystemExit(f'{len(failures)} cells failed')
