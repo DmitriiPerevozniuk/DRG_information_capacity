@@ -5,6 +5,7 @@ import unittest
 import numpy as np
 
 from model import LIF_with_CE, connectivity, create_stimulation, run_lif_kernel
+from dod_width_experiment import event_iou, target_interval
 
 
 class ModelTests(unittest.TestCase):
@@ -141,6 +142,21 @@ class ModelTests(unittest.TestCase):
                            dict(pulse_width_ms=0), dict(time_stim=(30, 10))):
             with self.subTest(parameters=parameters), self.assertRaises(ValueError):
                 self.small_run(**parameters)
+
+    def test_dod_width_design_and_event_iou(self):
+        self.assertEqual(target_interval(20), (190, 210))
+        self.assertEqual(target_interval(260), (70, 330))
+        intended = np.zeros((6, 3))
+        intended[1:3, 1] = 100
+        spikes = np.zeros((6, 3), dtype=bool)
+        spikes[1, 1] = True
+        temporal, spatial = event_iou(spikes, intended, 75)
+        self.assertEqual(temporal, 1.0)
+        self.assertEqual(spatial, 1.0)
+        spikes[4, 0] = True
+        temporal, spatial = event_iou(spikes, intended, 75)
+        self.assertEqual(temporal, 0.5)
+        self.assertEqual(spatial, 1.0)
 
 
 if __name__ == '__main__':
